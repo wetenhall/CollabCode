@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#443997"/><stop offset=".44" stop-color="#a595ee"/><stop offset=".8" stop-color="#ffb48a"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffbcc"/><stop offset="1" stop-color="#ffbf80"/></linearGradient>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
+<path id="tree" d="M0 0l-10 23 5-2-11 21 6-2-13 25h46L10 40l6 2-11-21 5 2Z"/>
+<g id="forest"><use href="#tree"/><use href="#tree" x="23" y="15"/><use href="#tree" x="53" y="-9"/><use href="#tree" x="75" y="19"/></g>
+<path id="star" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="#fff5d6"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h600v400H0z"/>
+<circle cx="386" cy="158" r="85" fill="url(#sun)"/>
+<g fill="none" stroke="#ffefd0" opacity=".66"><circle cx="386" cy="158" r="100"/><circle cx="386" cy="158" r="112"/></g>
+<use href="#star" x="108" y="64"/><use href="#star" x="512" y="111"/><use href="#star" x="230" y="126"/>
+<path d="M0 212L103 147 182 218 263 122 277 136 286 124 359 212 389 194 403 198 510 134 600 201V400H0Z" fill="#796ec1"/>
+<path d="M182 218L263 122 277 136 286 124 328 175 287 151 265 174 254 163Z" fill="#ffe4cc"/>
+<path d="M0 101L51 150 105 167 160 208 215 221 317 287 485 194 504 192 600 106V400H0Z" fill="#483c89"/>
+<path d="M0 207Q121 189 308 300L600 217V400H0Z" fill="#302d67"/>
+<g fill="#191d43"><use href="#forest" x="7" y="227"/><use href="#forest" x="85" y="259"/><use href="#forest" x="162" y="296"/><use href="#forest" x="438" y="247"/><use href="#forest" x="535" y="214"/><path d="M0 271Q250 322 320 400Q401 273 600 251V400H0Z"/></g>
+<path d="M380 293Q222 314 342 340T298 400H399Q492 362 370 336T380 293Z" fill="#ffb592"/>
+<path filter="url(#grain)" opacity=".13" d="M0 0h600v400H0z"/>
+</svg>

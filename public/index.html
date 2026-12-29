@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CollabCode</title>
+    <link rel="stylesheet" href="/xterm.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <nav id="rail" aria-label="Projects">
+      <div class="logo" title="CollabCode"><i data-icon="CodeXml"></i></div>
+      <div id="projects"></div>
+      <button id="create" title="New project" aria-label="New project">
+        <i data-icon="Plus"></i>
+      </button>
+      <button id="join" title="Join project" aria-label="Join project">
+        <i data-icon="Link2"></i>
+      </button>
+      <button id="help" title="How sharing works" aria-label="How sharing works">
+        <i data-icon="CircleHelp"></i>
+      </button>
+    </nav>
+    <aside>
+      <header>
+        <span>CollabCode</span
+        ><button id="hide" aria-label="Hide sidebar" title="Hide sidebar">
+          <i data-icon="PanelLeft"></i>
+        </button>
+      </header>
+      <div class="sidebody">
+        <section>
+          <h3>Project</h3>
+          <button id="repo" class="sidebtn" title="Link GitHub or Bitbucket">
+            <i data-icon="GitFork"></i><span>Link repository</span>
+          </button>
+          <button id="folder" class="sidebtn" title="Choose project folder">
+            <i data-icon="FolderOpen"></i><span>Project folder</span>
+          </button>
+          <button id="agentSetup" class="sidebtn">
+            <i data-icon="Bot"></i><span>Agent setup</span><small></small>
+          </button>
+        </section>
+        <section>
+          <h3>Online <span id="count"></span></h3>
+          <div id="people"></div>
+        </section>
+        <section>
+          <h3>Shared space</h3>
+          <button id="showagent" class="sidebtn">
+            <i data-icon="MessagesSquare"></i>Agent chat</button
+          ><button id="showboard"><i data-icon="LayoutDashboard"></i>Whiteboard</button>
+        </section>
+        <section>
+          <h3>
+            Shared files <span class="grow"></span
+            ><button id="import" title="Import a text file" aria-label="Import a text file">
+              <i data-icon="FileUp"></i></button
+            ><button id="newfile" title="New text file" aria-label="New text file">
+              <i data-icon="Plus"></i>
+            </button>
+          </h3>
+          <div id="files"></div>
+        </section>
+        <section>
+          <h3>
+            Explorer<span class="grow"></span
+            ><button id="refresh" title="Refresh local files" aria-label="Refresh local files">
+              <i data-icon="RefreshCw"></i>
+            </button>
+          </h3>
+          <div id="tree"></div>
+        </section>
+      </div>
+      <button id="profile" title="Edit display name"></button>
+    </aside>
+    <main>
+      <header>
+        <button id="show" aria-label="Show sidebar"><i data-icon="PanelLeft"></i></button>
+        <button id="project" title="Rename project"></button><span class="slash">/</span
+        ><span id="breadcrumb"></span
+        ><span id="branch" hidden><i data-icon="GitBranch"></i><span></span></span>
+        <span class="grow"></span
+        ><button id="terminal" title="Toggle terminal" aria-label="Toggle terminal">
+          <i data-icon="SquareTerminal"></i> <span>Terminal</span></button
+        ><span id="status" role="status">Connecting…</span>
+        <button id="share" class="primary"><i data-icon="UserPlus"></i><span>Invite</span></button>
+      </header>
+      <div id="panes">
+        <div id="chat">
+          <div class="filebar">
+            <i data-icon="MessagesSquare"></i>Agent chat<span class="grow"></span
+            ><button id="setup" title="Agent settings" aria-label="Agent settings">
+              <i data-icon="Settings2"></i></button
+            ><button id="endAgent" title="End agent session" hidden>
+              <i data-icon="Square"></i> End
+            </button>
+          </div>
+          <div id="welcome">
+            <div class="hero">
+              <div class="agent-logo"><i data-icon="Bot"></i></div>
+              <h1>What shall we build?</h1>
+              <p id="agentStatus"></p>
+              <div id="ideas">
+                <button><i data-icon="Map"></i>Explain this codebase</button>
+                <button><i data-icon="ListChecks"></i>Plan the next feature</button>
+                <button><i data-icon="GitPullRequest"></i>Review my changes</button>
+              </div>
+            </div>
+            <div id="compose">
+              <div id="context" hidden></div>
+              <textarea
+                id="prompt"
+                aria-label="Prompt"
+                rows="3"
+                placeholder="Ask your agent…"
+              ></textarea>
+              <div class="composebar">
+                <button
+                  id="attach"
+                  title="Include a copy of the open file"
+                  aria-label="Attach open file"
+                >
+                  <i data-icon="Paperclip"></i>
+                </button>
+                <select id="provider" aria-label="Coding agent">
+                  <option value="codex">Codex</option>
+                  <option value="claude">Claude Code</option>
+                  <option value="ollama">Ollama</option>
+                </select>
+                <input id="model" hidden placeholder="Model" aria-label="Ollama model" />
+                <span class="grow"></span
+                ><button id="send" class="primary" aria-label="Start agent" title="Start agent">
+                  <i data-icon="ArrowUp"></i>
+                </button>
+              </div>
+            </div>
+            <div class="hint" id="helpAgent"></div>
+          </div>
+          <div class="console" id="agentTerm" hidden></div>
+        </div>
+
+        <div id="canvas" aria-label="Whiteboard">
+          <div id="world"></div>
+          <div id="cursors"></div>
+          <div id="tools" class="float">
+            <button data-tool="select" title="Select (V)" aria-label="Select">
+              <i data-icon="MousePointer2"></i>
+            </button>
+            <button data-tool="pan" title="Pan (H)" aria-label="Pan">
+              <i data-icon="Hand"></i></button
+            ><em></em>
+            <button data-tool="note" title="Add sticky note (N)" aria-label="Add sticky note">
+              <i data-icon="StickyNote"></i>
+            </button>
+            <button data-tool="pen" title="Draw (P)" aria-label="Draw">
+              <i data-icon="Pencil"></i>
+            </button>
+            <button id="image" title="Add image" aria-label="Add image">
+              <i data-icon="ImagePlus"></i>
+            </button>
+            <em></em
+            ><button id="undo" title="Undo board edit" aria-label="Undo board edit">
+              <i data-icon="Undo2"></i></button
+            ><button id="redo" title="Redo board edit" aria-label="Redo board edit">
+              <i data-icon="Redo2"></i>
+            </button>
+          </div>
+          <div id="colors" class="float" hidden></div>
+          <div id="zoom" class="float">
+            <button id="minus" aria-label="Zoom out"><i data-icon="Minus"></i></button
+            ><button id="scale" title="Fit to content"></button
+            ><button id="plus" aria-label="Zoom in"><i data-icon="Plus"></i></button><em></em
+            ><button id="fit" aria-label="Fit to content" title="Fit to content">
+              <i data-icon="Scan"></i>
+            </button>
+          </div>
+          <div id="empty" hidden>Place a sticky note, sketch or add a picture</div>
+        </div>
+        <div id="divider" title="Resize editor"></div>
+        <div id="document" hidden>
+          <div class="filebar">
+            <i data-icon="FileText"></i><button id="filename" title="Rename file"></button
+            ><span class="grow"></span
+            ><button id="previewToggle" title="Preview Markdown" aria-label="Preview Markdown">
+              <i data-icon="BookOpen"></i><span>Preview</span></button
+            ><button id="save" hidden title="Save to local disk">
+              <i data-icon="Save"></i> Save
+            </button>
+            <button id="check" title="Toggle to-do on current line" aria-label="Toggle to-do">
+              <i data-icon="ListChecks"></i></button
+            ><button id="download" title="Download text file" aria-label="Download text file">
+              <i data-icon="Download"></i></button
+            ><button id="closefile" aria-label="Close file" title="Close file">
+              <i data-icon="X"></i>
+            </button>
+          </div>
+          <div id="editor"></div>
+          <article id="preview" hidden></article>
+        </div>
+      </div>
+      <div id="bottom" hidden>
+        <div class="filebar">
+          <i data-icon="SquareTerminal"></i>Terminal<span id="cwd"></span><span class="grow"></span>
+          <button id="restart" title="Restart shell" aria-label="Restart shell">
+            <i data-icon="RefreshCw"></i>
+          </button>
+          <button id="minTerm" aria-label="Hide terminal"><i data-icon="Minus"></i></button
+          ><button id="endTerm" title="End shell" aria-label="End shell">
+            <i data-icon="X"></i>
+          </button>
+        </div>
+        <div class="console" id="shellTerm"></div>
+      </div>
+    </main>
+    <dialog>
+      <form>
+        <div class="heading">
+          <h2></h2>
+          <button type="button" id="cancel" aria-label="Close"><i data-icon="X"></i></button>
+        </div>
+        <div id="fields"></div>
+        <div id="error" role="alert"></div>
+        <div id="actions"></div>
+      </form>
+    </dialog>
+    <input
+      type="file"
+      hidden
+      id="textinput"
+      accept=".md,.txt,.json,.csv,.js,.ts,.css,.html,text/*"
+    />
+    <input type="file" hidden id="imageinput" accept="image/png,image/jpeg,image/webp,image/gif" />
+    <div id="toast" hidden role="status"></div>
+  </body>
+</html>
