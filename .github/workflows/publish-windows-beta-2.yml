@@ -1,0 +1,49 @@
+name: Publish checked Windows beta 2
+on:
+  workflow_run:
+    workflows: [Windows desktop]
+    types: [completed]
+    branches: [main]
+
+# This one-time approval covers only the two existing test runs and the
+# already signed draft. No code or artifacts from the runner are executed.
+permissions: {}
+concurrency: publish-windows-beta-2
+jobs:
+  publish:
+    if: >-
+      github.repository == 'wetenhall/CollabCode' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      ((github.event.workflow_run.id == 52797557902 && github.event.workflow_run.head_sha == 'a46d433c46dc151b9d685cc43da57e8cc8d5c5e0') ||
+       (github.event.workflow_run.id == 52797022229 && github.event.workflow_run.head_sha == '1a05459c72f7baffc1884406b8662020dc147ab2'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Verify the approved draft and publish as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api=repos/wetenhall/CollabCode
+          release=$api/releases/504246573
+          gh api "$release" > draft.json
+          if jq -e '.draft == false' draft.json >/dev/null; then exit 0; fi
+          jq -e '
+            .draft == true and .prerelease == true and
+            .tag_name == "v0.7.1-beta.2" and
+            .target_commitish == "a46d433c46dc151b9d685cc43da57e8cc8d5c5e0" and
+            (.assets | length == 4) and
+            (all(.assets[]; .state == "uploaded")) and
+            ([.assets[] | {key:.name,value:.digest}] | from_entries) == {
+              "CollabCode-0.7.1-beta.2-Windows-x64.zip":"sha256:815a309348a00583b9e855d779dfbf1a4de38bd395378625e91b153cc54d077c",
+              "CollabCode-0.7.1-beta.2-mac.zip":"sha256:47c72f5fd4a9ef2123887b05584d79f43c0ff1eaa2c96507de0da5efd0fc1546",
+              "collabcode-update.json":"sha256:be1e2f4d6e80b989182eaac7179736a770c277ecfa3a84c05040835e5912a664",
+              "SHA256SUMS.txt":"sha256:bbf5c2b03e516d717ff8a9344305fad62cfc5066121a8829b90f2efe819fa8a0"
+            }' draft.json
+          gh api "$api/git/matching-refs/tags/v0.7.1-beta.2" |
+            jq -e 'all(.[]; .ref != "refs/tags/v0.7.1-beta.2")'
+          gh api --method PATCH "$release" -F draft=false -F prerelease=true -f make_latest=false --jq '.html_url'
