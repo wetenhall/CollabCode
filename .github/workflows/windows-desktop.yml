@@ -2,6 +2,11 @@ name: Windows desktop
 on:
   workflow_dispatch:
     inputs:
+      image:
+        description: Windows runner image
+        type: choice
+        options: [windows-2022, windows-2025]
+        default: windows-2022
       published:
         description: Test the published ZIP for the checked-out version
         type: boolean
@@ -17,7 +22,7 @@ permissions:
   contents: read
 jobs:
   desktop:
-    runs-on: windows-2025
+    runs-on: ${{ inputs.image || 'windows-2022' }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
