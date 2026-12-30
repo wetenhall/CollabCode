@@ -16,8 +16,7 @@ const renderer = new Marked({
   },
 })
 // Keep the preview inert. Only enable checkboxes when their source locations are unambiguous.
-export function preview(container, view) {
-  const source = view.state.doc.toString()
+export function markdownFragment(source) {
   const fragment = DOMPurify.sanitize(renderer.parse(source), {
     RETURN_DOM_FRAGMENT: true,
     ALLOWED_TAGS: [
@@ -51,9 +50,14 @@ export function preview(container, view) {
     ALLOWED_ATTR: ['type', 'checked', 'disabled', 'class', 'start'],
     ALLOW_DATA_ATTR: false,
   })
+  return fragment
+}
+export function preview(container, view) {
+  const source = view.state.doc.toString()
+  const fragment = markdownFragment(source)
   const boxes = [...fragment.querySelectorAll('input[type=checkbox]')]
   const lines = [...source.matchAll(/^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\](?=\s|$)/gm)]
-  if (lines.length === boxes.length)
+  if (!view.state.readOnly && lines.length === boxes.length)
     boxes.forEach((box, i) => {
       const at = lines[i].index + lines[i][0].length - 2
       box.disabled = false

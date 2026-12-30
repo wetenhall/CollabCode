@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 768" width="1280" height="768" role="img" aria-label="CollabCode">
+  <defs>
+    <linearGradient id="iris" gradientUnits="userSpaceOnUse" x1="154" y1="125" x2="735" y2="676">
+      <stop stop-color="#dca1ff"/>
+      <stop offset=".48" stop-color="#b368ff"/>
+      <stop offset="1" stop-color="#8135f9"/>
+    </linearGradient>
+    <linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="724" y1="800" x2="298" y2="35">
+      <stop stop-color="#86ffcb"/>
+      <stop offset=".45" stop-color="#24e6cc"/>
+      <stop offset="1" stop-color="#00cbd1"/>
+    </linearGradient>
+    <radialGradient id="fold" gradientUnits="userSpaceOnUse" cx="753" cy="271" r="200">
+      <stop stop-color="#003247" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#003247" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dip" gradientUnits="userSpaceOnUse" x1="330" y1="330" x2="396" y2="396">
+      <stop stop-color="#4b08b0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#4b08b0" stop-opacity=".38"/>
+    </linearGradient>
+    <path id="link" d="M389 0H453Q488 0 513 25L644 156L620 180H420Q405 180 394 191L213 372Q201 384 213 396L400 583Q420 603 440 583L756 267L839 351Q872 384 839 417L513 743Q488 768 453 768H389Q354 768 329 743L17 431C-6 408 -6 360 17 337L329 25Q354 0 389 0Z"/>
+  </defs>
+  <g>
+    <use href="#link" fill="url(#iris)"/>
+    <path d="M389 0H453Q488 0 513 25L644 156L620 180H420Q405 180 394 191L242 343L173 225L349 15Z" fill="url(#dip)"/>
+  </g>
+  <g transform="rotate(180 640 384)">
+    <use href="#link" fill="url(#mint)"/>
+    <use href="#link" fill="url(#fold)"/>
+  </g>
+  <path d="M548 602L694 544L706 550L598 658Z" fill="url(#iris)"/>
+</svg>

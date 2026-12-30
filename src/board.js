@@ -23,8 +23,10 @@ function line(path, color) {
   return svg
 }
 export class Board {
-  constructor(doc, awareness) {
-    this.map = doc.getMap('board')
+  constructor(doc, awareness, viewer, id, items) {
+    this.viewer = viewer
+    this.id = id
+    this.map = items
     this.doc = doc
     this.awareness = awareness
     this.undo = new Y.UndoManager(this.map)
@@ -68,7 +70,13 @@ export class Board {
       { passive: false },
     )
     listen(window, 'keydown', (e) => {
-      if (area.hidden || $('dialog').open || e.target.closest('input,textarea,.cm-editor')) return
+      if (
+        this.viewer ||
+        area.hidden ||
+        $('dialog').open ||
+        e.target.closest('input,textarea,.cm-editor')
+      )
+        return
       if (e.key === 'Escape') return this.tool('select')
       if (e.ctrlKey || e.metaKey) {
         if (e.key.toLowerCase() === 'z') {
@@ -115,6 +123,7 @@ export class Board {
   }
   tool(t) {
     this.deselect()
+    if (this.viewer) t = 'pan'
     this.active = t
     area.dataset.tool = t
     for (const b of document.querySelectorAll('[data-tool]'))
@@ -170,6 +179,7 @@ export class Board {
     this.options()
   }
   edit(id) {
+    if (this.viewer) return
     if (this.editing) return this.editing.focus()
     this.select(id)
     const node = this.nodes.get(id)
@@ -283,7 +293,7 @@ export class Board {
   drawCursors() {
     cursors.replaceChildren()
     for (const [id, s] of this.awareness.getStates()) {
-      if (!s.point || !s.user || id === this.doc.clientID) continue
+      if (s.boardId !== this.id || !s.point || !s.user || id === this.doc.clientID) continue
       const c = el('div', 'cursor', String(s.user.name).slice(0, 28))
       c.style.left = px(s.point.x * this.z + this.x)
       c.style.top = px(s.point.y * this.z + this.y)
@@ -402,6 +412,7 @@ export class Board {
     }
   }
   async upload(file, pt) {
+    if (this.viewer) return
     if (!file) return
     if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type) || file.size > 12000000)
       return toast('Choose a JPG, PNG, GIF or WebP under 12 MB.')

@@ -4,13 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>CollabCode</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/collabcode.png" />
     <link rel="stylesheet" href="/xterm.css" />
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
   </head>
   <body>
     <nav id="rail" aria-label="Projects">
-      <div class="logo" title="CollabCode"><i data-icon="CodeXml"></i></div>
+      <div class="logo" title="CollabCode"><img src="/collabcode.svg" alt="CollabCode" /></div>
       <div id="projects"></div>
       <button id="create" title="New project" aria-label="New project">
         <i data-icon="Plus"></i>
@@ -24,82 +26,235 @@
     </nav>
     <aside>
       <header>
-        <span>CollabCode</span
-        ><button id="hide" aria-label="Hide sidebar" title="Hide sidebar">
+        <button id="project" title="Project settings"></button>
+        <button id="hide" aria-label="Hide sidebar" title="Hide sidebar">
           <i data-icon="PanelLeft"></i>
         </button>
       </header>
-      <div class="sidebody">
-        <section>
-          <h3>Project</h3>
-          <button id="repo" class="sidebtn" title="Link GitHub or Bitbucket">
-            <i data-icon="GitFork"></i><span>Link repository</span>
-          </button>
-          <button id="folder" class="sidebtn" title="Choose project folder">
-            <i data-icon="FolderOpen"></i><span>Project folder</span>
-          </button>
-          <button id="agentSetup" class="sidebtn">
-            <i data-icon="Bot"></i><span>Agent setup</span><small></small>
-          </button>
-        </section>
-        <section>
-          <h3>Online <span id="count"></span></h3>
-          <div id="people"></div>
-        </section>
-        <section>
-          <h3>Shared space</h3>
-          <button id="showagent" class="sidebtn">
-            <i data-icon="MessagesSquare"></i>Agent chat</button
-          ><button id="showboard"><i data-icon="LayoutDashboard"></i>Whiteboard</button>
-        </section>
-        <section>
-          <h3>
-            Shared files <span class="grow"></span
-            ><button id="import" title="Import a text file" aria-label="Import a text file">
-              <i data-icon="FileUp"></i></button
-            ><button id="newfile" title="New text file" aria-label="New text file">
-              <i data-icon="Plus"></i>
+      <div id="sidebarPanes">
+        <div class="sidebody">
+          <section>
+            <h3>
+              <button
+                class="fold"
+                aria-expanded="true"
+                aria-controls="plan"
+                aria-label="Toggle plan outline"
+                title="Toggle plan outline"
+              >
+                <i data-icon="ChevronRight"></i>
+              </button>
+              <button id="openPlan" title="Open full project plan" aria-controls="planPage">
+                Project plan<i data-icon="Maximize2"></i>
+              </button>
+              <button id="planAI" title="Plan with AI" aria-label="Plan with AI" disabled>
+                <i data-icon="Sparkles"></i>
+              </button>
+              <button id="addphase" title="Add phase" aria-label="Add phase">
+                <i data-icon="Plus"></i>
+              </button>
+            </h3>
+            <div id="plan"></div>
+          </section>
+          <section>
+            <h3>
+              <button class="fold" aria-expanded="true" aria-controls="chats">
+                <i data-icon="ChevronRight"></i>Agent chats
+              </button>
+              <button id="archivedChats" title="Archived chats" aria-label="Archived chats" hidden>
+                <i data-icon="Archive"></i>
+              </button>
+              <button
+                id="resumeChat"
+                title="Resume a saved Codex chat"
+                aria-label="Resume a saved Codex chat"
+                hidden
+              >
+                <i data-icon="History"></i>
+              </button>
+              <button id="newChat" title="New chat" aria-label="New chat">
+                <i data-icon="Plus"></i>
+              </button>
+            </h3>
+            <div id="chats"></div>
+          </section>
+          <section>
+            <h3>
+              <button class="fold" aria-expanded="true" aria-controls="spaceTools">
+                <i data-icon="ChevronRight"></i>Shared space
+              </button>
+              <button id="newboard" aria-label="New whiteboard" title="New whiteboard">
+                <i data-icon="LayoutDashboard"></i>
+              </button>
+              <button id="newfile" aria-label="New Markdown document" title="New Markdown document">
+                <i data-icon="FilePlus2"></i>
+              </button>
+              <button
+                id="import"
+                title="Import text as Markdown"
+                aria-label="Import text as Markdown"
+              >
+                <i data-icon="FileUp"></i>
+              </button>
+            </h3>
+            <div id="spaceTools">
+              <div id="boards"></div>
+              <div id="files"></div>
+              <small class="emptytree" id="emptySpace" hidden
+                >No whiteboards or documents yet</small
+              >
+            </div>
+          </section>
+        </div>
+        <div
+          id="browserResize"
+          role="separator"
+          tabindex="0"
+          aria-label="File browser height"
+          aria-orientation="horizontal"
+          aria-controls="fileBrowser"
+          title="Drag to resize · Double-click to reset"
+        ></div>
+        <div id="fileBrowser" role="region" aria-labelledby="browserTitle">
+          <div class="browserToolbar">
+            <h2 id="browserTitle">File browser</h2>
+            <button id="newMarkdown" title="New Markdown file" aria-label="New Markdown file">
+              <i data-icon="FilePlus2"></i>
             </button>
-          </h3>
-          <div id="files"></div>
-        </section>
-        <section>
-          <h3>
-            Explorer<span class="grow"></span
-            ><button id="refresh" title="Refresh local files" aria-label="Refresh local files">
+            <button
+              id="findFile"
+              title="Find a project file"
+              aria-label="Find a project file"
+              aria-expanded="false"
+              aria-controls="fileQuery"
+            >
+              <i data-icon="Search"></i>
+            </button>
+            <button id="refresh" title="Refresh local files" aria-label="Refresh local files">
               <i data-icon="RefreshCw"></i>
             </button>
-          </h3>
-          <div id="tree"></div>
-        </section>
+          </div>
+          <input
+            type="search"
+            id="fileQuery"
+            hidden
+            maxlength="160"
+            placeholder="Find files by name or path"
+            aria-label="Find files by name or path"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="tree">
+            <button id="rootLabel" aria-expanded="true" aria-controls="checkout">
+              <i data-icon="FolderOpen"></i><span></span>
+            </button>
+            <div id="checkout"></div>
+            <button id="checkoutHint" hidden title="Select your local checkout">
+              Repo linked · Choose local checkout
+            </button>
+            <div id="fileResults" hidden></div>
+          </div>
+        </div>
       </div>
-      <button id="profile" title="Edit display name"></button>
+      <div id="teammates">
+        <div class="membersBar">
+          <span>Members</span
+          ><button id="friends" title="Friends &amp; account" aria-label="Friends &amp; account">
+            <i data-icon="UserPlus"></i>Friends
+          </button>
+        </div>
+        <div id="people"></div>
+      </div>
+      <button id="updateBanner" hidden></button>
+      <footer id="identity">
+        <button id="profile" title="Edit local display name"></button>
+        <button id="accountEntry" hidden>Sign in</button>
+      </footer>
     </aside>
     <main>
       <header>
         <button id="show" aria-label="Show sidebar"><i data-icon="PanelLeft"></i></button>
-        <button id="project" title="Rename project"></button><span class="slash">/</span
-        ><span id="breadcrumb"></span
-        ><span id="branch" hidden><i data-icon="GitBranch"></i><span></span></span>
-        <span class="grow"></span
-        ><button id="terminal" title="Toggle terminal" aria-label="Toggle terminal">
+        <div id="projectTools" role="group" aria-label="Project settings">
+          <button id="repo" title="Link GitHub or Bitbucket">
+            <i data-icon="GitFork"></i><span>Link repository</span>
+          </button>
+          <span id="branch" hidden><i data-icon="GitBranch"></i><span></span></span>
+          <button id="folder" title="Choose project folder">
+            <i data-icon="FolderOpen"></i><span>Project folder</span>
+          </button>
+          <button id="agentSetup">
+            <i data-icon="Bot"></i><span>Agent setup</span><small></small>
+          </button>
+        </div>
+
+        <span id="breadcrumb" hidden></span>
+        <button id="showagent" title="Back to chat"><i data-icon="MessagesSquare"></i> Chat</button>
+        <button id="showsplit" title="Show side by side" aria-label="Show side by side">
+          <i data-icon="Columns2"></i><span>Split</span>
+        </button>
+        <button id="swapPanes" title="Swap sides" aria-label="Swap sides" hidden>
+          <i data-icon="ArrowLeftRight"></i><span>Swap</span>
+        </button>
+        <button id="terminal" title="Toggle terminal" aria-label="Toggle terminal">
           <i data-icon="SquareTerminal"></i> <span>Terminal</span></button
         ><span id="status" role="status">Connecting…</span>
         <button id="share" class="primary"><i data-icon="UserPlus"></i><span>Invite</span></button>
       </header>
       <div id="panes">
+        <div id="planPage" hidden role="region" aria-label="Full project plan">
+          <div class="filebar">
+            <i data-icon="ListChecks"></i><strong>Project plan</strong
+            ><span id="planProgress"></span>
+            <span class="grow"></span>
+            <button id="fullPlanAI"><i data-icon="Sparkles"></i>Plan with AI</button>
+            <button id="fullAddPhase" class="primary"><i data-icon="Plus"></i>Add phase</button>
+            <button id="closePlan" title="Return to workspace" aria-label="Return to workspace">
+              <i data-icon="X"></i>
+            </button>
+          </div>
+          <div id="planScroll">
+            <div id="planSheet">
+              <button id="fullBrief">
+                <i data-icon="FileText"></i><strong>Project description</strong
+                ><i data-icon="ChevronRight"></i>
+              </button>
+              <div id="fullPlan"></div>
+            </div>
+          </div>
+        </div>
         <div id="chat">
           <div class="filebar">
-            <i data-icon="MessagesSquare"></i>Agent chat<span class="grow"></span
+            <i data-icon="MessagesSquare"></i><span id="agentTitle">Agent chat</span
+            ><span class="grow"></span>
+            <button
+              id="expandChat"
+              hidden
+              aria-label="Show chat full width"
+              title="Show chat full width"
+            >
+              <i data-icon="Maximize2"></i>
+            </button>
+            <button id="liveChat" hidden></button>
+            <button id="showfile" hidden aria-label="Return to open file">
+              <i data-icon="FileCode2"></i><span></span>
+            </button>
+            <button
+              id="followVoice"
+              hidden
+              title="Dictate a follow-up"
+              aria-label="Dictate a follow-up"
+            >
+              <i data-icon="Mic"></i></button
             ><button id="setup" title="Agent settings" aria-label="Agent settings">
               <i data-icon="Settings2"></i></button
             ><button id="endAgent" title="End agent session" hidden>
               <i data-icon="Square"></i> End
             </button>
           </div>
+          <div class="console" id="agentTerm" hidden></div>
           <div id="welcome">
             <div class="hero">
-              <div class="agent-logo"><i data-icon="Bot"></i></div>
+              <img class="agent-logo" src="/collabcode.png" alt="" />
               <h1>What shall we build?</h1>
               <p id="agentStatus"></p>
               <div id="ideas">
@@ -108,7 +263,9 @@
                 <button><i data-icon="GitPullRequest"></i>Review my changes</button>
               </div>
             </div>
+            <div id="questionDock"></div>
             <div id="compose">
+              <div id="taskContext" hidden></div>
               <div id="context" hidden></div>
               <textarea
                 id="prompt"
@@ -116,6 +273,7 @@
                 rows="3"
                 placeholder="Ask your agent…"
               ></textarea>
+              <div id="speechStatus" role="status" hidden></div>
               <div class="composebar">
                 <button
                   id="attach"
@@ -124,21 +282,44 @@
                 >
                   <i data-icon="Paperclip"></i>
                 </button>
-                <select id="provider" aria-label="Coding agent">
-                  <option value="codex">Codex</option>
-                  <option value="claude">Claude Code</option>
-                  <option value="ollama">Ollama</option>
-                </select>
-                <input id="model" hidden placeholder="Model" aria-label="Ollama model" />
-                <span class="grow"></span
-                ><button id="send" class="primary" aria-label="Start agent" title="Start agent">
+                <div id="agentPicker">
+                  <button
+                    id="provider"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    aria-controls="agentMenu"
+                  >
+                    <span id="agentMark"></span><span id="agentName"></span
+                    ><i data-icon="ChevronDown"></i>
+                  </button>
+                  <button
+                    id="model"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    aria-controls="agentMenu"
+                  >
+                    <span></span><i data-icon="ChevronDown"></i>
+                  </button>
+                </div>
+                <span class="grow"></span>
+                <button
+                  id="mic"
+                  title="Dictate prompt"
+                  aria-label="Dictate prompt"
+                  aria-pressed="false"
+                >
+                  <i data-icon="Mic"></i><i data-icon="Square"></i>
+                </button>
+                <button id="stopTurn" hidden aria-label="Stop response" title="Stop response">
+                  <i data-icon="Square"></i>
+                </button>
+                <button id="send" class="primary" aria-label="Start agent" title="Start agent">
                   <i data-icon="ArrowUp"></i>
                 </button>
               </div>
             </div>
             <div class="hint" id="helpAgent"></div>
           </div>
-          <div class="console" id="agentTerm" hidden></div>
         </div>
 
         <div id="canvas" aria-label="Whiteboard">
@@ -178,12 +359,29 @@
           </div>
           <div id="empty" hidden>Place a sticky note, sketch or add a picture</div>
         </div>
-        <div id="divider" title="Resize editor"></div>
+        <div
+          id="divider"
+          hidden
+          tabindex="0"
+          role="separator"
+          aria-label="Resize file pane"
+          aria-controls="document"
+          title="Drag to resize · Double-click to reset"
+        ></div>
+        <div id="emptyFile" hidden>
+          <i data-icon="FolderOpen"></i>
+          <h2>Choose a file</h2>
+          <p>Choose a project file in File browser or a team document in Shared space.</p>
+          <button id="browseFiles" class="primary">Browse files</button>
+        </div>
         <div id="document" hidden>
           <div class="filebar">
-            <i data-icon="FileText"></i><button id="filename" title="Rename file"></button
-            ><span class="grow"></span
-            ><button id="previewToggle" title="Preview Markdown" aria-label="Preview Markdown">
+            <span id="fileScope"></span><button id="filename" title="Rename file"></button
+            ><span class="grow"></span>
+            <button id="copyMarkdown" hidden title="Save a copy in your project folder">
+              Save copy
+            </button>
+            <button id="previewToggle" title="Preview Markdown" aria-label="Preview Markdown">
               <i data-icon="BookOpen"></i><span>Preview</span></button
             ><button id="save" hidden title="Save to local disk">
               <i data-icon="Save"></i> Save
@@ -192,6 +390,13 @@
               <i data-icon="ListChecks"></i></button
             ><button id="download" title="Download text file" aria-label="Download text file">
               <i data-icon="Download"></i></button
+            ><button
+              id="expandFile"
+              hidden
+              aria-label="Show file full width"
+              title="Show file full width"
+            >
+              <i data-icon="Maximize2"></i></button
             ><button id="closefile" aria-label="Close file" title="Close file">
               <i data-icon="X"></i>
             </button>
@@ -225,13 +430,9 @@
         <div id="actions"></div>
       </form>
     </dialog>
-    <input
-      type="file"
-      hidden
-      id="textinput"
-      accept=".md,.txt,.json,.csv,.js,.ts,.css,.html,text/*"
-    />
+    <input type="file" hidden id="textinput" accept=".md,.markdown,.txt,text/*" />
     <input type="file" hidden id="imageinput" accept="image/png,image/jpeg,image/webp,image/gif" />
     <div id="toast" hidden role="status"></div>
+    <div id="agentMenu" role="dialog" hidden></div>
   </body>
 </html>

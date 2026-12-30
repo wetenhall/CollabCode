@@ -16,13 +16,18 @@ export function frame(kind, data) {
   out.set(data, 1)
   return out
 }
-export function attach(ws, doc, awareness, { onSync = () => {}, onStatus = () => {} } = {}) {
+export function attach(
+  ws,
+  doc,
+  awareness,
+  { onSync = () => {}, onStatus = () => {}, readOnly = false, receiveOnly = false } = {},
+) {
   const owned = new Set()
   const send = (type, data) => {
     if (ws.readyState === 1) ws.send(frame(type, data))
   }
   const edit = (data, origin) => {
-    if (origin !== ws) send(UPDATE, data)
+    if (!receiveOnly && origin !== ws) send(UPDATE, data)
   }
   const presence = ({ added, updated, removed }, origin) => {
     if (origin === ws) {
@@ -36,8 +41,10 @@ export function attach(ws, doc, awareness, { onSync = () => {}, onStatus = () =>
       if (!(data instanceof ArrayBuffer)) throw Error()
       const kind = new Uint8Array(data)[0],
         bytes = new Uint8Array(data, 1)
-      if (kind === VECTOR) send(UPDATE, Y.encodeStateAsUpdate(doc, bytes))
-      else if (kind === UPDATE) {
+      if (kind === VECTOR) {
+        if (!receiveOnly) send(UPDATE, Y.encodeStateAsUpdate(doc, bytes))
+      } else if (kind === UPDATE) {
+        if (readOnly) return
         Y.applyUpdate(doc, bytes, ws)
         onSync()
       } else if (kind === PRESENCE) applyAwarenessUpdate(awareness, bytes, ws)

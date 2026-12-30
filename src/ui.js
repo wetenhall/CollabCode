@@ -1,11 +1,16 @@
+import { EditorState } from '@codemirror/state'
 import {
   createIcons,
-  CodeXml,
+  Search,
+  History,
+  Archive,
   Plus,
   Link2,
   CircleHelp,
   PanelLeft,
   FileUp,
+  FilePlus2,
+  Ellipsis,
   UserPlus,
   LayoutDashboard,
   MousePointer2,
@@ -21,6 +26,8 @@ import {
   ListChecks,
   Download,
   Columns2,
+  Maximize2,
+  ArrowLeftRight,
   X,
   Orbit,
   Layers,
@@ -32,7 +39,6 @@ import {
   Copy,
   PencilLine,
   BookOpen,
-  Radio,
   GitFork,
   FolderOpen,
   Bot,
@@ -44,7 +50,10 @@ import {
   Square,
   Map as MapIcon,
   GitPullRequest,
+  Mic,
+  Sparkles,
   Paperclip,
+  Play,
   ArrowUp,
   Save,
   FileCode2,
@@ -63,6 +72,11 @@ import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { markdown } from '@codemirror/lang-markdown'
 export const $ = (s) => document.querySelector(s)
+export function initials(name) {
+  const words = String(name).trim().split(/\s+/)
+  const letters = words.length > 1 ? [...words[0]][0] + [...words.at(-1)][0] : words[0]
+  return [...letters.toUpperCase()].slice(0, 2).join('')
+}
 export function el(tag, cls, text) {
   const e = document.createElement(tag)
   if (cls) e.className = cls
@@ -72,12 +86,16 @@ export function el(tag, cls, text) {
 export function icons() {
   createIcons({
     icons: {
-      CodeXml,
+      Search,
+      History,
+      Archive,
       Plus,
       Link2,
       CircleHelp,
       PanelLeft,
       FileUp,
+      FilePlus2,
+      Ellipsis,
       UserPlus,
       LayoutDashboard,
       MousePointer2,
@@ -93,6 +111,8 @@ export function icons() {
       ListChecks,
       Download,
       Columns2,
+      Maximize2,
+      ArrowLeftRight,
       X,
       Orbit,
       Layers,
@@ -104,7 +124,6 @@ export function icons() {
       Copy,
       PencilLine,
       BookOpen,
-      Radio,
       GitFork,
       FolderOpen,
       Bot,
@@ -116,7 +135,10 @@ export function icons() {
       Square,
       Map: MapIcon,
       GitPullRequest,
+      Mic,
+      Sparkles,
       Paperclip,
+      Play,
       ArrowUp,
       Save,
       FileCode2,
@@ -147,7 +169,7 @@ export function toast(message) {
   clearTimeout(timeout)
   timeout = setTimeout(() => ($('#toast').hidden = true), 3400)
 }
-export function editor(parent, body, awareness, note = false) {
+export function editor(parent, body, awareness, note = false, viewer = false) {
   return new EditorView({
     parent,
     doc: body.toString(),
@@ -156,10 +178,12 @@ export function editor(parent, body, awareness, note = false) {
       drawSelection(),
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({
-        'aria-label': note ? 'Note text' : 'Shared text file',
+        'aria-label': note ? 'Note text' : 'Shared Markdown document',
         spellcheck: 'true',
       }),
-      keymap.of([...yUndoManagerKeymap, ...defaultKeymap]),
+      EditorView.editable.of(!viewer),
+      EditorState.readOnly.of(viewer),
+      viewer ? [] : keymap.of([...yUndoManagerKeymap, ...defaultKeymap]),
       yCollab(body, awareness),
     ],
   })
@@ -169,12 +193,14 @@ import { javascript } from '@codemirror/lang-javascript'
 import { html } from '@codemirror/lang-html'
 import { css } from '@codemirror/lang-css'
 import { json } from '@codemirror/lang-json'
-export function diskEditor(text, name, changed) {
+function languageFor(name) {
   const ext = name.split('.').pop().toLowerCase()
   const languages = new Map(Object.entries({ css, html, json, md: markdown, markdown }))
-  const language = /^[cm]?[jt]sx?$/.test(ext)
+  return /^[cm]?[jt]sx?$/.test(ext)
     ? javascript({ jsx: ext.endsWith('x'), typescript: ext.includes('ts') })
     : languages.get(ext)?.() || []
+}
+export function diskEditor(text, name, changed) {
   return new EditorView({
     parent: $('#editor'),
     doc: text,
@@ -183,7 +209,7 @@ export function diskEditor(text, name, changed) {
       drawSelection(),
       highlightActiveLine(),
       oneDark,
-      language,
+      languageFor(name),
       history(),
       keymap.of([...defaultKeymap, ...historyKeymap]),
       EditorView.contentAttributes.of({ 'aria-label': 'Local file editor' }),

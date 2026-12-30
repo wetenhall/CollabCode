@@ -1,0 +1,13 @@
+{
+  "name": "collabcode-accounts",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {"PUBLIC_ORIGIN": "https://collabcode-accounts.collabcode-relay.workers.dev"},
+  "d1_databases": [{"binding":"DB","database_name":"collabcode-accounts","database_id":"b8cae3ad-cd4f-4d40-9f24-7a3fff404e6e"}],
+  "ratelimits": [{"name":"LIMIT","namespace_id":"2071","simple":{"limit":60,"period":60}}],
+  "triggers":{"crons":["*/15 * * * *"]},
+  // OAuth callbacks contain authorization codes. Do not record request URLs.
+  "observability": {"enabled":false}
+}

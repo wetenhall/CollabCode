@@ -6,10 +6,17 @@
 <key>CFBundleName</key><string>CollabCode</string>
 <key>CFBundleIdentifier</key><string>local.collabcode.desktop</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>2</string>
-<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>26</string>
+<key>CFBundleIconFile</key><string>CollabCode.icns</string>
+<key>CFBundleURLTypes</key><array><dict>
+<key>CFBundleURLName</key><string>local.collabcode.invite</string>
+<key>CFBundleURLSchemes</key><array><string>collabcode</string></array>
+</dict></array>
+<key>CFBundleShortVersionString</key><string>0.7.0</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSDocumentsFolderUsageDescription</key><string>CollabCode opens project files in Documents, saves shared project snapshots, and runs the agents you start in your project folder.</string>
+<key>NSMicrophoneUsageDescription</key><string>Use the microphone when you choose to dictate an agent prompt.</string>
 <key>NSLocalNetworkUsageDescription</key><string>Sync your shared projects with invited computers on the local network.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>
