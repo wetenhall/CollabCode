@@ -16,10 +16,16 @@ import {
   download,
 } from '../src/update-feed.js'
 import { updateService } from '../src/update-service.js'
-import { replace, folderName, resources } from '../src/install-update.js'
+import {
+  replace,
+  folderName,
+  resources,
+  windowsFiles,
+  validateInstall,
+} from '../src/install-update.js'
 
 const current = '0.7.0',
-  beta = '0.7.1-beta.1'
+  beta = '0.7.1-beta.2'
 const { privateKey, publicKey } = generateKeyPairSync('ed25519')
 function signed(version = beta) {
   const assets = {}
@@ -48,6 +54,8 @@ function temp(t) {
 function structure(target, platform, version) {
   const base = resources(target, platform)
   mkdirSync(base, { recursive: true })
+  if (platform === 'Windows-x64')
+    mkdirSync(join(base, 'runtimes/win-x64/native'), { recursive: true })
   if (platform === 'mac') mkdirSync(join(target, 'Contents', 'MacOS'), { recursive: true })
   for (const name of [
     'app.js',
@@ -57,7 +65,7 @@ function structure(target, platform, version) {
     'style.css',
     ...(platform === 'mac'
       ? ['../MacOS/node', '../MacOS/CollabCode']
-      : ['node.exe', 'Start CollabCode.cmd']),
+      : ['node.exe', 'Start CollabCode.cmd', ...windowsFiles]),
   ])
     writeFileSync(join(base, name), version)
   writeFileSync(join(base, 'installation.json'), JSON.stringify({ version, platform }))
@@ -191,4 +199,14 @@ test('preferences persist, background failures leave the app usable, and unknown
   assert(!status.auto)
   await assert.rejects(api({ command: 'install', version: beta }))
   await assert.rejects(api({ command: 'preferences', channel: 'external', auto: true }))
+})
+
+test('Windows update validation rejects a missing desktop host or WebView2 loader', async (t) => {
+  const dir = temp(t)
+  for (const missing of ['CollabCode.exe', 'runtimes/win-x64/native/WebView2Loader.dll']) {
+    const target = structure(join(dir, folderName('Windows-x64')), 'Windows-x64', beta)
+    await validateInstall(target, 'Windows-x64', beta)
+    rmSync(join(target, missing))
+    await assert.rejects(validateInstall(target, 'Windows-x64', beta))
+  }
 })

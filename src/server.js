@@ -18,7 +18,7 @@ import { attach, frame, STATUS } from './sync.js'
 import { seed, sampleFiles } from './model.js'
 import { consoleSession, initFolder, workspaceAction, setFolder, cloneGithub } from './workspace.js'
 import { accounts } from './accounts.js'
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 
 process.umask(0o077)
 const port = Number(process.env.CC_PORT || 47831),
@@ -34,7 +34,9 @@ if (!existsSync(keyFile)) writeFileSync(keyFile, token(), { flag: 'wx', mode: 0o
 const key = readFileSync(keyFile, 'utf8').trim()
 const relay = relayConfig(home)
 const directory = accounts(home, port)
-const localUrl = origin + '/#' + key
+const desktop = process.argv.includes('--desktop')
+const windowsDesktop = process.platform === 'win32' && desktop
+const localUrl = origin + (windowsDesktop ? '/desktop#' : '/#') + key
 let db, peerServer, starting, cert
 const wss = new WebSocketServer({ noServer: true, maxPayload })
 wss.on('error', console.warn)
@@ -665,6 +667,15 @@ const server = http.createServer(async (req, res) => {
         : 'Sign-in expired or invalid. Return to CollabCode and try again.',
     )
   }
+  if (windowsDesktop && req.method === 'GET' && req.url === '/') {
+    // A browser left over from the 0.7.0 updater will reload after the swap.
+    // Don't let it reconnect as a second client or interfere with future updates.
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    return res.end(
+      '<!doctype html><title>CollabCode</title><body style="background:#191a21;color:#eee;font:16px system-ui;padding:8vw"><h1>CollabCode now has its own window</h1><p>You can close this tab. Next time, open CollabCode.exe in the extracted folder.</p></body>',
+    )
+  }
+  if (windowsDesktop && req.url === '/desktop') req.url = '/'
   if (req.method === 'GET' && Object.hasOwn(assets, req.url)) {
     const [file, mime] = assets[req.url]
     res.setHeader('Content-Type', mime.startsWith('text/') ? mime + '; charset=UTF-8' : mime)
@@ -716,8 +727,7 @@ server.on('upgrade', (req, socket, head) => {
   if (!req.url.startsWith('/sync/')) return socket.destroy()
   accept(req, socket, head, projects.get(req.url.slice(6)), true)
 })
-// Only one process may open the project store. A quick Mac relaunch can
-// overlap the previous helper while it flushes its last edits.
+// Only one process may open the project store. Allow time to flush edits.
 function bindLocal(retries) {
   function failed(err) {
     server.off('listening', ready)
@@ -749,7 +759,7 @@ function startLocal() {
     restart: () => {
       restarting = true
       setTimeout(() => {
-        process.exitCode = process.platform === 'darwin' ? 42 : 0
+        process.exitCode = desktop ? 42 : 0
         shutdown()
       }, 450)
     },
@@ -761,8 +771,25 @@ function startLocal() {
       localUrl,
     ])
 }
-// Give the previous helper up to three seconds to finish flushing under load.
-bindLocal(20)
+// The updater bundled with 0.7.0 and beta.1 launches the replacement
+// server directly. Hand over before binding the port or opening the database.
+if (
+  process.platform === 'win32' &&
+  !desktop &&
+  (process.argv.includes('--updated') || process.argv.includes('--open')) &&
+  existsSync(join(__dirname, 'CollabCode.exe'))
+) {
+  const app = spawn(join(__dirname, 'CollabCode.exe'), [], {
+    cwd: __dirname,
+    detached: true,
+    stdio: 'ignore',
+  })
+  app.once('spawn', () => {
+    app.unref()
+    process.exit(0)
+  })
+  app.once('error', () => process.exit(1))
+} else bindLocal(20)
 
 function shutdown() {
   for (const p of projects.values()) if (p.debounce) p.flush()
@@ -771,9 +798,8 @@ function shutdown() {
 }
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, shutdown)
 
-// The Mac host owns the write end of this pipe. EOF also covers a host crash.
-// Standalone and Windows launches must keep working with a closed stdin.
-if (process.argv.includes('--desktop')) {
+// Both desktop hosts own the write end of this pipe. EOF also covers a host crash.
+if (desktop) {
   process.stdin.once('end', shutdown)
   process.stdin.once('error', shutdown)
   process.stdin.resume()

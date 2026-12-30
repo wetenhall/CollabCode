@@ -123,8 +123,8 @@ export function updateControls({ api, modal, version, blocked }) {
       state = response
       if (response.phase !== 'installing') throw Error(response.error || 'Update could not start.')
       $('#updateMessage').textContent = 'Restarting CollabCode…'
-      // The Windows launcher runs in a browser. Reuse the original tab and
-      // session after the replacement service or rollback becomes available.
+      // Desktop hosts close when the service exits for an update.
+      // A browser-based client can reconnect to the replacement service.
       for (let attempt = 0; attempt < 120; attempt++) {
         await new Promise((r) => setTimeout(r, 1000))
         try {

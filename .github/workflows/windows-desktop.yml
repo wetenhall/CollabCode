@@ -1,0 +1,48 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+    inputs:
+      published:
+        description: Test the published ZIP for the checked-out version
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - 'scripts/package-windows.mjs'
+      - 'stage.mjs'
+      - '.github/workflows/windows-desktop.yml'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - uses: actions/setup-dotnet@v4
+        if: '!inputs.published'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build Windows ZIP
+        if: '!inputs.published'
+        run: |
+          npm ci --ignore-scripts
+          New-Item -ItemType Directory -Force dist/windows
+          Invoke-WebRequest 'https://nodejs.org/dist/v24.18.0/win-x64/node.exe' -OutFile dist/windows/node.exe
+          npm run package:windows
+      - name: Fetch and verify public package
+        if: inputs.published
+        run: |
+          npm ci --ignore-scripts
+          node windows/download.mjs
+      - name: Exercise WebView2, duplicate launch, shutdown and older updater handoff
+        env:
+          CHECK_UPGRADE: ${{ inputs.published && 'true' || 'false' }}
+        run: ./windows/smoke.ps1

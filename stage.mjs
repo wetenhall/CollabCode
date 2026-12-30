@@ -2,6 +2,7 @@ import { mkdirSync, copyFileSync, cpSync, chmodSync, readFileSync, writeFileSync
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 
+import { windowsFiles } from './src/install-update.js'
 import pkg from './package.json' with { type: 'json' }
 const version = process.env.CC_BUILD_VERSION || pkg.version
 const windows = process.argv[2] === 'win32'
@@ -52,22 +53,20 @@ if (windows) {
   if (checksum !== '9a4eb5f1c29c6a2e93852ead46b999e284a6a5ca8bab4d4e241d587d025a52de')
     throw Error('Unexpected Windows runtime checksum')
   writeFileSync(join(target, 'node.exe'), node)
+  for (const file of windowsFiles) {
+    const path = join(target, file)
+    mkdirSync(join(path, '..'), { recursive: true })
+    copyFileSync(join('windows/bin/Release/net48', file), path)
+  }
+  for (const file of ['LICENSE.txt', 'NOTICE.txt'])
+    copyFileSync(
+      join(process.env.NUGET_PACKAGES, 'microsoft.web.webview2', '1.0.4443.33', file),
+      join(target, 'WebView2-' + file),
+    )
+  // The bootstrap script is required by the 0.7.0 updater and old shortcuts.
   writeFileSync(
     join(target, 'Start CollabCode.cmd'),
-    [
-      '@echo off',
-      'setlocal',
-      'cd /d "%~dp0"',
-      'title CollabCode - keep this window open',
-      // Keep the shortcut alongside the portable launcher, never on the user's desktop.
-      `if not exist "CollabCode.lnk" "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -Command "$dir=(Get-Location).Path; $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $dir 'CollabCode.lnk')); $shortcut.TargetPath=Join-Path $dir 'Start CollabCode.cmd'; $shortcut.WorkingDirectory=$dir; $shortcut.IconLocation=(Join-Path $dir 'CollabCode.ico')+',0'; $shortcut.Save()"`,
-      'cd /d "%LOCALAPPDATA%"',
-      'echo Opening CollabCode in your default browser.',
-      'echo Keep this window open. Never share the local launch link.',
-      '"%~dp0node.exe" "%~dp0server.cjs" --open',
-      'if errorlevel 1 pause',
-      '',
-    ].join('\r\n'),
+    '@echo off\r\nstart "" "%~dp0CollabCode.exe"\r\n',
   )
   copyFileSync('windows-links.cjs', join(target, 'windows-links.cjs'))
   writeFileSync(

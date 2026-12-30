@@ -188,7 +188,10 @@ export function updateService({
       target,
       archive: join(cache, asset.name),
       report,
-      pids: platform === 'mac' ? [process.pid, process.ppid] : [process.pid],
+      pids:
+        platform === 'mac' || process.argv.includes('--desktop')
+          ? [process.pid, process.ppid]
+          : [process.pid],
     }
     state.phase = 'installing'
     state.error = ''

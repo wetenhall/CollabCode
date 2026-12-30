@@ -3,13 +3,20 @@ import { promisify } from 'node:util'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import { join, basename, dirname } from 'node:path'
-import { mkdir, readFile, rename, lstat, mkdtemp, stat, rm, copyFile } from 'node:fs/promises'
-import { readManifest, digest, eligible } from './update-feed.js'
+import { mkdir, readFile, rename, lstat, mkdtemp, stat, rm } from 'node:fs/promises'
+import { readManifest, digest, eligible, compare } from './update-feed.js'
 const run = promisify(execFile)
 export const folderName = (platform) =>
   platform === 'mac' ? 'CollabCode.app' : 'CollabCode-Windows'
 export const resources = (dir, platform) =>
   platform === 'mac' ? join(dir, 'Contents', 'Resources') : dir
+export const windowsFiles = [
+  'CollabCode.exe',
+  'CollabCode.exe.config',
+  'Microsoft.Web.WebView2.Core.dll',
+  'Microsoft.Web.WebView2.WinForms.dll',
+  'runtimes/win-x64/native/WebView2Loader.dll',
+]
 export async function validateInstall(dir, platform, version) {
   if (basename(dir) !== folderName(platform) || (await lstat(dir)).isSymbolicLink() || !version)
     throw Error('Put the app in its own writable folder and keep the original name.')
@@ -25,7 +32,11 @@ export async function validateInstall(dir, platform, version) {
     'style.css',
     ...(platform === 'mac'
       ? ['../MacOS/node', '../MacOS/CollabCode']
-      : ['node.exe', 'Start CollabCode.cmd']),
+      : [
+          'node.exe',
+          'Start CollabCode.cmd',
+          ...(compare(version, '0.7.1-beta.2') >= 0 ? windowsFiles : []),
+        ]),
   ]
   for (const f of files)
     if (!(await lstat(join(base, f))).isFile()) throw Error('Incomplete application package.')
@@ -82,17 +93,11 @@ async function move(from, to) {
 export async function launch(target, platform) {
   if (platform === 'mac') await run('/usr/bin/open', ['-n', target], { timeout: 15000 })
   else {
-    // Restore the visible Windows console. The existing browser tab reloads
-    // itself, so do not start another tab or put a private URL on the command line.
-    const child = spawn(
-      join(process.env.SystemRoot, 'System32', 'cmd.exe'),
-      [
-        '/d',
-        '/c',
-        'title CollabCode & echo Keep this window open while using CollabCode. & .\\node.exe server.cjs --updated',
-      ],
-      { cwd: target, stdio: 'ignore', detached: true, windowsVerbatimArguments: true },
-    )
+    const child = spawn(join(target, 'CollabCode.exe'), [], {
+      cwd: dirname(target),
+      stdio: 'ignore',
+      detached: true,
+    })
     await once(child, 'spawn')
     child.unref()
   }
@@ -124,10 +129,6 @@ export async function replace(job, stage, start = launch, check = healthy) {
   try {
     await move(next, target)
     installed = true
-    if (platform === 'Windows-x64') {
-      const shortcut = 'CollabCode.lnk'
-      await copyFile(join(backup, shortcut), join(target, shortcut)).catch(() => {})
-    }
     await start(target, platform)
     if (!(await check(version))) throw Error('The new app did not start.')
     return backup

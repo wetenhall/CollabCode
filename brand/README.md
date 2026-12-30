@@ -4,7 +4,7 @@
 
 The app packages include the finished artwork. To regenerate the artwork on macOS after changing the SVG, run `npm ci --prefix relay` to install the locked tooling, then `node brand/icons.mjs` from the repository root. The script uses sharp from the relay toolchain and Apple's iconutil. Generate the icons before packaging the app.
 
-Windows creates a CollabCode shortcut inside the extracted folder on first launch if PowerShell and Windows Script Host are available. The command launcher still works without a shortcut. If you move the folder, delete the old shortcut and run Start CollabCode.cmd again.
+The Windows executable embeds the icon. Open CollabCode.exe to launch, then pin it to the taskbar if desired.
 
 ## Design source
 

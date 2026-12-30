@@ -383,6 +383,7 @@ function currentName() {
 }
 function displayFiles() {
   window.webkit?.messageHandlers?.edited?.postMessage(dirty)
+  window.chrome?.webview?.postMessage(dirty ? 'edited' : 'saved')
   displayBoards()
   const list = $('#files')
   list.replaceChildren()
@@ -445,6 +446,7 @@ function closeView() {
   local = null
   fileId = null
   dirty = reading = false
+  window.chrome?.webview?.postMessage('saved')
   $('#preview').replaceChildren()
   $('#document').hidden = $('#divider').hidden = true
   awareness?.setLocalStateField('cursor', null)
@@ -1330,6 +1332,7 @@ async function open(id) {
           })
 
           show('chat')
+          window.chrome?.webview?.postMessage('ready')
           refresh()
         },
       })

@@ -1,6 +1,6 @@
 # CollabCode
 
-**Code together** · Version 0.7.0
+**Code together** · Version 0.7.1-beta.2
 
 CollabCode pairs a private coding workspace and multiple agent chats with shared documents and whiteboards. No CollabCode account or hosted project service is required. Run one instance per computer. Each installation stores its own project data.
 
@@ -18,8 +18,8 @@ Open the full private URL printed in your terminal and keep the service running.
 ## Start a packaged build on Mac or Windows
 
 1. Quit the previous CollabCode build before opening this one. If CollabCode is already running on Mac, opening a second copy brings the running version forward. To change versions, save your work and quit with Command-Q first. Back up your data before trying a new build, as described below.
-2. On macOS 14 or later, open release/0.7.0/CollabCode.app. This universal Intel and Apple silicon build is ad-hoc signed. It has not been notarised by Apple.
-3. On 64-bit Intel or AMD Windows 10 (modern ConPTY support) or Windows 11, extract the entire CollabCode-0.7.0-Windows-x64.zip. Double-click Start CollabCode.cmd inside the extracted folder. It opens your browser. Keep the console window open. If needed, open the private local URL printed there. The package includes Node.js. Windows may warn about the unsigned launcher. The Windows build has been assembled on macOS and still needs testing on Windows.
+2. On macOS 14 or later, open release/0.7.1-beta.2/CollabCode.app. This universal Intel and Apple silicon build is ad-hoc signed. It has not been notarised by Apple.
+3. On Windows 10 or 11 x64, extract the entire ZIP to a writable folder. Open **CollabCode.exe** inside **CollabCode-Windows**. You can pin it to the taskbar. Closing its window shuts down the local project service. Windows may warn about the unsigned publisher. This build uses .NET Framework 4.8 and [Microsoft WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). If the runtime is missing, install the Evergreen Runtime from Microsoft and reopen the app. No separate Node installation is required.
 4. Your local launch URL contains a key that can access your files and start a shell. Never give this URL to a teammate. Use the Invite button inside the app.
 5. Click the display name in the bottom left to set your name. By default the app uses your operating system username.
 
@@ -29,7 +29,7 @@ Install the packaged app once. Use a writable folder outside any repository, kee
 
 Open **? → Updates** to see your version, check now, read release notes or change channels. Stable is the default. Beta includes stable releases and numbered betas. Switching back waits for a newer stable version. Startup and four-hour checks use public GitHub Releases for [wetenhall/CollabCode](https://github.com/wetenhall/CollabCode/releases). Publishing a signed release makes it available to installed copies. Pushing a commit alone leaves installed copies unchanged. No GitHub login is needed to check.
 
-Automatic downloads are on by default. Turn them off to choose **Download update** yourself. When the reminder appears above your account, choose **Later** or **Restart to update**. Finish agent work, review proposals, save edits and drafts, close terminals and keep one window open. Restarting a host briefly disconnects teammates. On Windows keep the browser tab open and allow the new console to stay open. Windows extraction needs the built-in tar.exe.
+Automatic downloads are on by default. Turn them off to choose **Download update** yourself. When the reminder appears above your account, choose **Later** or **Restart to update**. Finish agent work, review proposals, save edits and drafts, close terminals and keep one window open. Restarting a host briefly disconnects teammates. When updating from the old Windows browser version, wait for the new desktop window and then close the old tab. For later launches open **CollabCode.exe**. Your projects and remembered sign-in use the same local storage folder. Browser-specific UI preferences may reset. Google and GitHub sign-in links still open in the default browser. Windows extraction needs the built-in tar.exe.
 
 Each package is checked against a signed manifest and checked again before extraction. This release signature is separate from macOS notarisation or Windows publisher certification. Operating system warnings are possible. The helper stages a replacement alongside the app and keeps the old version in a hidden `.collabcode-install-*/previous/` folder. It checks that the new service reports the expected version and attempts to restore the old app on failure. If interrupted, quit all copies and recover the previous app from that folder. The backup covers application files only. Keep separate backups of your projects and local data. Remove old application backups once you have verified a successful update.
 
@@ -53,7 +53,7 @@ The regular app has the live account service address built in. Only providers th
 
 ## Invite people over the internet
 
-Use 0.7.0 on each device. Only a computer configured to host on the relay needs the hosting credential. Guests need no Cloudflare account or VPN. Create the project once on the host. Creating identically named projects on different computers does not connect them.
+Use matching builds on both devices. Only a computer configured to host on the relay needs the hosting credential. Guests need no Cloudflare account or VPN. Create the project once on the host. Creating identically named projects on different computers does not connect them.
 
 1. On the host, choose **Invite** (encrypted Internet is the default when configured), choose Editor or Viewer, then **Create invite**. Wait for the ready message. Copy the complete link and send it privately to one person. Leave the host awake and the app running.
 2. On the other computer, open the link or choose the chain icon (**Join project**) and paste it. Confirm the display name, optionally select an existing checkout, and click **Join project**. The project folder stays local. On Mac, launch the app once before opening links. On Windows, pasting works immediately. To register the optional collabcode protocol for your Windows user, first move the extracted folder to its permanent location and run Enable invitation links.cmd. A click still requires confirmation in the app. Some messaging apps only support copying the link.
@@ -78,7 +78,7 @@ From the repository root, `npm run test:relay` starts a local Cloudflare runtime
 
 A push to the source repository does not replace an installed build. Open Help with the question mark to check your version. Everyone should use the same release when collaborating. Older versions cannot display the plan or additional boards. Keep your checkout and project data outside the extracted program directory.
 
-- **Windows ZIP** — quit the running service, back up %USERPROFILE%\.collabcode, extract the entire new ZIP to a separate folder and run Start CollabCode.cmd. If you enabled invitation links before, register them again from the new folder. No Node installation or Git pull is needed.
+- **Windows ZIP** — quit the running service, back up %USERPROFILE%\.collabcode, extract the entire new ZIP to a separate folder and open CollabCode.exe. If you enabled invitation links before, register them again from the new folder. No Node installation or Git pull is needed.
 - **Mac** — quit the old app, back up ~/.collabcode and open the new app. Only one copy can run at a time.
 - **Source clone** — quit the app, save any work in the CollabCode source checkout, switch to the intended release or update the tracked branch with `git pull --ff-only`, then run `npm ci` and `npm start` using Node 24. A GitHub source ZIP has no Git history.
 
@@ -140,11 +140,11 @@ Each installation persists shared edits to SQLite and periodically compacts the 
 
 ## Development
 
-Use Node 24 and npm. Run npm ci and npm start, then open the full launch URL printed in the terminal. Keep the service running. On Mac the native terminal helper must be executable. Run npx playwright install chromium and npm test on macOS, or set CC_CHROME to the path of an installed Chromium executable. Tests use isolated directories, two local services and a simulated Codex executable. They do not send a prompt to a paid provider. To run the same tests against the packaged service set CC_TEST_PACKAGE=release/0.7.0/CollabCode.app/Contents.
+Use Node 24 and npm. Run npm ci and npm start, then open the full launch URL printed in the terminal. Keep the service running. On Mac the native terminal helper must be executable. Run npx playwright install chromium and npm test on macOS, or set CC_CHROME to the path of an installed Chromium executable. Tests use isolated directories, two local services and a simulated Codex executable. They do not send a prompt to a paid provider. To run the same tests against the packaged service set CC_TEST_PACKAGE=release/0.7.1-beta.2/CollabCode.app/Contents.
 
 For Mac builds run npm run package:mac with Apple's command line tools and universal Node 24.18.0. The first build downloads the [whisper.cpp 1.9.2 framework](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.2) and [base.en Q5_1 model](https://huggingface.co/ggerganov/whisper.cpp), verifies their SHA-256 checksums and caches them in `dist/speech`. The packaged tests include speech generated by macOS and a silent sample. They never activate a microphone.
 
-For Windows x64 builds on this Mac, place the official https://nodejs.org/dist/v24.18.0/win-x64/node.exe at dist/windows/node.exe, then run npm run package:windows. The staging script checks the Windows runtime digest before copying it. Release files are under release/0.7.0.
+For Windows x64 builds on this Mac, install the .NET 10 SDK on PATH or unpack it into `dist/windows/dotnet`. The build restores the locked .NET Framework references and WebView2 SDK from NuGet. Place the official https://nodejs.org/dist/v24.18.0/win-x64/node.exe at dist/windows/node.exe, then run npm run package:windows. The staging script checks the Windows runtime digest before copying it. Release files are under release/0.7.1-beta.2.
 
 
 ## Publishing an update
